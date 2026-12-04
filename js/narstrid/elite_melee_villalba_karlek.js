@@ -35,22 +35,27 @@ window.EliteMelee = window.EliteMelee || {};
         const bus = c.createGain(); bus.connect(master); bus.connect(rev);
         const oscs = [];
         // pad: två lätt förstämda stråkar på grundackordet, långsam attack
-        const pad = c.createGain(); pad.gain.value = 0.055; const pf = c.createBiquadFilter(); pf.type = 'lowpass'; pf.frequency.value = 900; pad.connect(pf); pf.connect(master);
+        const pad = c.createGain(); pad.gain.value = 0.04; const pf = c.createBiquadFilter(); pf.type = 'lowpass'; pf.frequency.value = 700; pad.connect(pf); pf.connect(master);
         [45, 52, 57, 60, 64].forEach((n, i) => { [-4, 5].forEach((d) => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = HZ(n); o.detune.value = d; o.connect(pad); o.start(); oscs.push(o); }); });
         M = {}; M.osc = oscs;
         M.c = c; M.master = master; M.bus = bus; M.pad = pad; M.step = 0; M.next = c.currentTime + 0.4; M.duck = 1; M.on = true;
-        const BPM_STEP = 0.43;   // en åttondel i långsam 6/8
+        // Musiken följer hennes känsla: rad 1 stilla, rad 2 stiger, rad 3 driver på, rad 4 når toppen (hjärtslag som skenar)
+        const NIVA = { 1: { dt: 0.46, vol: 0.8, pad: 0.04, lp: 700, mel: false, hj: false }, 2: { dt: 0.40, vol: 1.0, pad: 0.06, lp: 1000, mel: true, hj: false },
+                       3: { dt: 0.33, vol: 1.15, pad: 0.09, lp: 1500, mel: true, hj: true }, 4: { dt: 0.27, vol: 1.3, pad: 0.12, lp: 2200, mel: true, hj: true } };
+        function kick(t, vol) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.16); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.28); }
         M.timer = setInterval(function () {
             if (!M || !M.on) return;
+            const V = (window.EliteMelee && window.EliteMelee._villa) || {}, N = NIVA[clamp(V.line || 1, 1, 4)];
+            M.pad.gain.value += (N.pad - M.pad.gain.value) * 0.05; pf.frequency.value += (N.lp - pf.frequency.value) * 0.05;
             while (M.next < c.currentTime + 0.25) {
-                const s = M.step, bar = Math.floor(s / 6) % ACK.length, k = s % 6, a = ACK[bar], v = 0.12 * M.duck;
-                if (k === 0) pluck(c, bus, M.next, a[0], 0.2 * M.duck);
-                else if (k === 3 && (bar % 2 === 1)) pluck(c, bus, M.next, a[0] + 12, 0.1 * M.duck);
+                const st = M.step, bar = Math.floor(st / 6) % ACK.length, k = st % 6, a = ACK[bar], v = 0.12 * M.duck * N.vol;
+                if (k === 0) pluck(c, bus, M.next, a[0], 0.2 * M.duck * N.vol);
+                else if (k === 3 && (bar % 2 === 1)) pluck(c, bus, M.next, a[0] + 12, 0.1 * M.duck * N.vol);
                 if (k !== 0) pluck(c, bus, M.next, a[1][(k - 1) % 3], v);
-                const m = MEL[s % MEL.length]; if (m && (Math.floor(s / 18) % 2 === 1)) pluck(c, bus, M.next + 0.01, m, 0.15 * M.duck);
-                M.step++; M.next += BPM_STEP;
+                const m = MEL[st % MEL.length]; if (m && N.mel && (Math.floor(st / 18) % 2 === 1 || (V.line || 1) >= 3)) pluck(c, bus, M.next + 0.01, m + ((V.line || 1) >= 4 ? 12 : 0), 0.15 * M.duck * N.vol);
+                if (N.hj && (k === 0 || k === 3)) kick(M.next, 0.34 * M.duck * ((V.line || 1) >= 4 ? 1.2 : 0.8));
+                M.step++; M.next += N.dt;
             }
-            // sänk musiken något medan hon talar
             const R = window.ArkadRoster, speaking = !!(R && R.pratar && R.pratar());
             M.duck += ((speaking ? 0.55 : 1) - M.duck) * 0.08;
         }, 90);
