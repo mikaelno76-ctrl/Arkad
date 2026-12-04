@@ -13,6 +13,7 @@
 
     // ► Id:n som har en ljudfil i ljud/roster/ (experternas svenska repliker + de flesta karaktärsrösterna)
     var INSPELADE = [
+        'ep_gomez_2', 'ep_arandu_1', 'ep_arandu_3', 'ep_pombero_takeda_1', 'ep_rojas_3', 'ep_pombero_takeda_2', 'ep_pombero_rojas_1', 'fin_soldat', 'fin_rojas_2', 'ep_arandu_2', 'pombero_rp_3', 'expert_epilog_gomez', 'pombero_rp_2', 'ep_pombero_rojas_2', 'expert_epilog_arandu', 'ep_rojas_1', 'ep_takeda_2', 'fin_arandu_1', 'ep_takeda_1', 'fin_takeda_2', 'fin_gomez_1', 'fin_bloom_1', 'pombero_rp_1', 'ep_rojas_2', 'soldat_bjj', 'ep_gomez_3', 'fin_rojas_1', 'expert_epilog_rojas', 'ep_pombero_arandu_1', 'ep_pombero_gomez_2', 'ep_takeda_3', 'ep_pombero_gomez_1', 'expert_epilog_bloom', 'fin_gomez_2', 'soldat_horror', 'ep_gomez_1', 'ep_bloom_3', 'ep_pombero_bloom_2', 'pombero_rp_4', 'expert_epilog_takeda', 'ep_pombero_arandu_2',
         'ep_bloom_1', 'villalba_ep3', 'takeda_ep', 'villalba_ep1', 'pombero_ep2', 'ep_bloom_2', 'pombero_ep1', 'ep_pombero_bloom_1', 'expert_epilog_gemini', 'villalba_ep2',
         
         
