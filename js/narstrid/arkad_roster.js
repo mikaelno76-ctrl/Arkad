@@ -13,6 +13,7 @@
 
     // ► Id:n som har en ljudfil i ljud/roster/ (experternas svenska repliker + de flesta karaktärsrösterna)
     var INSPELADE = [
+        'ep_bloom_1', 'villalba_ep3', 'takeda_ep', 'villalba_ep1', 'pombero_ep2', 'ep_bloom_2', 'pombero_ep1', 'ep_pombero_bloom_1', 'expert_epilog_gemini', 'villalba_ep2',
         
         
         // inspelade karaktärsröster (spanska/guaraní/japanska)
