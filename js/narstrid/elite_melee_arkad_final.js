@@ -83,33 +83,95 @@ window.EliteMelee = window.EliteMelee || {};
 
     // ───────────── scenerna ─────────────
     const SCEN = {
-        rojas: { dur: 5.6, rita(ctx, w, h, t, e) {
+        rojas: { dur: 13.2, rita(ctx, w, h, t, e) {
             bakgrund(ctx, w, h, '#2a2230', '#4a3322');
             ctx.fillStyle = 'rgba(255,200,140,0.07)'; ctx.fillRect(0, 0, w, h * 0.5);
-            const boomT = 2.4, rec = t > boomT ? 26 * Math.min(1, (t - boomT) * 6) * (1 - ease((t - boomT - 0.2) / 1.2)) : 0;
-            const tremble = t < boomT ? Math.sin(t * 50) * 2 : 0;
-            kanon(ctx, 270, h * 0.78, rec);
+            const G = h * 0.78, boomT = 9.0, mT = 3.4;                       // G = marknivå, boomT = själva skottet, mT = måttbandet sträcks
+            // plankstaket bakom soldaten
+            ctx.fillStyle = '#5a3d22'; for (let i = 0; i < 6; i++) { ctx.fillRect(740 + i * 28, G - 150, 22, 150); ctx.fillStyle = (i % 2) ? '#5a3d22' : '#4d341c'; }
+            ctx.fillStyle = '#3a2614'; ctx.fillRect(730, G - 120, 160, 10); ctx.fillRect(730, G - 50, 160, 10);
+            const k = t - boomT;
+            // kanonen rullas in från vänster (1.0–3.2)
+            const roll = ease((t - 1.0) / 2.2), cx = -140 + 390 * roll;
+            const rec = k > 0 ? 34 * Math.min(1, k * 5) * (1 - ease((k - 0.3) / 1.4)) : 0;
+            kanon(ctx, cx, G, rec);
             const rod = '#2c3a5a';
-            figur(ctx, 130, h * 0.8, 0.8, { uni: rod, hatCol: '#a33', scared: false, armUp: t < 0.8 });
-            figur(ctx, 205, h * 0.8 + 10, 0.75, { uni: rod, hatCol: '#a33', scared: false, rot: t > boomT ? -0.1 : 0 });
-            figur(ctx, 330, h * 0.82, 0.78, { uni: rod, hatCol: '#a33', scared: false, flip: true });
-            // tändsnöret
-            const fuse = clamp((t - 1.2) / 1.2, 0, 1);
-            if (t > 1.2 && t < boomT) { ctx.fillStyle = 'rgba(255,200,80,' + (0.7 + 0.3 * Math.sin(t * 60)) + ')'; ctx.beginPath(); ctx.arc(236 - fuse * 4, h * 0.78 - 72, 5 + 3 * Math.sin(t * 40), 0, TAU); ctx.fill(); for (let i = 0; i < 6; i++) { ctx.fillStyle = 'rgba(255,220,120,0.8)'; ctx.fillRect(236 + (rnd(i + t * 9) - 0.5) * 26, h * 0.78 - 72 + (rnd(i + 3 + t * 9) - 0.7) * 22, 2, 2); } }
-            // soldaten
-            if (t < boomT) figur(ctx, 690 + tremble, h * 0.8, 0.95, Object.assign(skin(e), { armUp: t > 1.4, look: -3 }));
-            else { const k = t - boomT; ctx.save(); ctx.globalAlpha = clamp(1 - k * 7, 0, 1); figur(ctx, 690 + k * 80, h * 0.8, 0.95, Object.assign(skin(e), { rot: k * 2.4 })); ctx.restore(); stank(ctx, 700, h * 0.8 - 120, k, 60, 520, '#b01515'); }
-            // pipans eld och krutrök
-            if (t > boomT) { const k = t - boomT; if (k < 0.5) { ctx.fillStyle = 'rgba(255,' + (150 + 100 * (1 - k * 2) | 0) + ',50,' + (1 - k * 2) + ')'; ctx.beginPath(); ctx.moveTo(270 + 150 - rec, h * 0.78 - 51); ctx.lineTo(270 + 150 + 220 * Math.min(1, k * 4) - rec, h * 0.78 - 88); ctx.lineTo(270 + 150 + 260 * Math.min(1, k * 4) - rec, h * 0.78 - 51); ctx.lineTo(270 + 150 + 220 * Math.min(1, k * 4) - rec, h * 0.78 - 14); ctx.closePath(); ctx.fill(); }
-                moln(ctx, 330, h * 0.78 - 50, 190, clamp(k / 1.8, 0, 1), 0.7 * (1 - clamp((k - 1.5) / 2.2, 0, 1)), '170,160,150'); moln(ctx, 700, h * 0.78 - 100, 120, clamp(k / 1.5, 0, 1), 0.6 * (1 - clamp((k - 1.4) / 1.6, 0, 1)), '60,45,40'); }
-            if (t > 0.3 && t < 1.6) text(ctx, '¡LISTO, MUCHACHOS!', w / 2, 70, 34, '#ffe082', clamp((1.6 - t) * 2, 0, 1));
-            if (t > 1.6 && t < boomT) text(ctx, '...', w * 0.78, h * 0.4, 30, '#fff', 1);
-            if (t > boomT && t < boomT + 1.3) text(ctx, '¡¡CAÑONAZO!!', w / 2, h * 0.3, 54 + (t - boomT) * 14, '#ff5252', clamp(1.3 - (t - boomT), 0, 1));
-            if (t > 3.9 && t < 5.2) text(ctx, 'Eso no fue un truco sucio. Fue artillería.', w / 2, h - 50, 22, '#ffe9b0', 1);
-            if (t > boomT && t < boomT + 0.2) { ctx.fillStyle = 'rgba(255,255,255,' + (1 - (t - boomT) / 0.2) + ')'; ctx.fillRect(0, 0, w, h); }
-        }, ev: [[0.25, (s) => sag(s, 'fin_rojas_1', '¡Listos, muchachos!', 'es-ES', 0.8, 1.05)], [1.8, (s) => sag(s, 'fin_soldat', '¿Y eso qué es...?', 'es-ES', 1.7, 0.95)],
-            [2.4, (s, e) => { boom(); e.hp = 0; const inj = e.injuries || (e.injuries = s.freshInjuries()); inj.headSevered = true; inj.armSevered = true; inj.bloodCoat = 0.9; s.spawnGore(e.x, e.y - 160, 150, true, 1); s.camShake = 44; s.hitStop = 0.14; s.playBoneCrunch && s.playBoneCrunch(true); s.addLog('💥 [ARTILLERI]: Specialstyrkans fältkanon avfyras på tre meters håll. Det som var en soldat är nu mest en idé.', '#ff8a65'); }],
-            [3.9, (s) => sag(s, 'fin_rojas_2', 'Eso no fue un truco sucio. Fue artillería.', 'es-ES', 0.8, 1.0)]], banner: '💥 ¡FUEGO A QUEMARROPA!', sub: 'Specialstyrkan har kört fram något tungt...' },
+            // besättningen
+            const sway = t < 3.2 ? Math.sin(t * 9) * 2 : 0;
+            figur(ctx, cx - 120, G + 4 + sway, 0.78, { uni: rod, hatCol: '#a33', scared: false, armUp: t > 0.2 && t < 1.0 });                                   // lunt-karlen
+            figur(ctx, cx - 70, G + 14, 0.74, { uni: rod, hatCol: '#a33', scared: false, rot: (t > boomT ? -0.12 : 0) });                                  // laddaren
+            const front = cx + 70 + (t > 3.4 ? 0 : 0);
+            figur(ctx, Math.min(front, 330), G + 8, 0.76, { uni: rod, hatCol: '#a33', scared: false, flip: true, armUp: t > 3.4 && t < 4.1 });            // mätaren
+            // måttbandet: sträcks från mynningen till soldaten (3.4–4.8)
+            if (t > mT && t < 7.4) {
+                const a = ease((t - mT) / 1.0), x0 = cx + 154, x1 = x0 + (668 - x0) * a, y = G + 22;
+                ctx.strokeStyle = '#e8d9a0'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+                ctx.strokeStyle = '#7a4a1c'; ctx.lineWidth = 2; for (let x = x0; x < x1; x += 36) { ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.stroke(); }
+                if (a >= 1) { text(ctx, '3 METROS', (x0 + 668) / 2, y - 22, 24, '#ffe9b0', 1); ctx.fillStyle = '#c33'; ctx.fillRect(664, y - 12, 8, 24); }
+            }
+            // laddningen: pulversäck, kula, sedan en kula till "por si acaso", sist en kruka (4.9–7.2)
+            const bit = (a, b) => clamp((t - a) / (b - a), 0, 1);
+            if (t > 4.9 && t < 8.7) {
+                const bx = cx + 40, by = G - 130;
+                [[4.9, 5.7, 'PÓLVORA', '#6a4a22'], [5.7, 6.5, 'PÓLVORA', '#6a4a22']].forEach((s, i) => { const p = bit(s[0], s[1]); if (p > 0 && p < 1.0) { ctx.save(); ctx.translate(bx - 120 + p * 120, by - 70 + p * 50 + i * 0); ctx.fillStyle = s[3]; ctx.fillRect(-30, -22, 60, 44); ctx.fillStyle = '#e8d9a0'; ctx.font = 'bold 11px Georgia'; ctx.textAlign = 'center'; ctx.fillText(s[2], 0, 4); ctx.restore(); } });
+                [[5.9, 6.7, 22], [6.9, 7.6, 26]].forEach((s, i) => { const p = bit(s[0], s[1]); if (p > 0 && p < 1) { ctx.fillStyle = '#1a1a1e'; ctx.beginPath(); ctx.arc(bx - 60 + p * 60, by - 150 + p * 140 - Math.sin(p * Math.PI) * 30, s[2], 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(bx - 66 + p * 60, by - 158 + p * 140 - Math.sin(p * Math.PI) * 30, 6, 0, TAU); ctx.fill(); } });
+                const pot = bit(7.7, 8.3); if (pot > 0 && pot < 1) { ctx.fillStyle = '#7a7a82'; ctx.fillRect(bx - 20 + pot * 20 - 20, by - 70 + pot * 60 - 26, 40, 34); ctx.fillStyle = '#5a5a62'; ctx.fillRect(bx - 24 + pot * 20 - 20, by - 70 + pot * 60 - 30, 48, 8); }
+                if (t > 6.0 && t < 7.0) text(ctx, '...y otra más.', cx + 40, G - 215, 22, '#ffe9b0', 1);
+                if (t > 7.6 && t < 8.6) text(ctx, '...y una olla. Por si acaso.', cx + 60, G - 215, 20, '#ffe9b0', 1);
+            }
+            // lunten tänds (8.0–9.0): lång, fräsande, en man håller för öronen
+            if (t > 8.0 && t < boomT) {
+                const f = (t - 8.0) / (boomT - 8.0), fx = cx + 52 + (1 - f) * 60;
+                ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + 52, G - 64); ctx.bezierCurveTo(cx + 40, G - 30, cx + 90, G - 10, cx + 112, G - 30); ctx.stroke();
+                ctx.fillStyle = 'rgba(255,200,80,' + (0.7 + 0.3 * Math.sin(t * 70)) + ')'; ctx.beginPath(); ctx.arc(fx, G - 40 + (1 - f) * 18, 5 + 3 * Math.sin(t * 50), 0, TAU); ctx.fill();
+                for (let i = 0; i < 7; i++) { ctx.fillStyle = 'rgba(255,230,140,0.9)'; ctx.fillRect(fx + (rnd(i + t * 11) - 0.5) * 34, G - 40 + (rnd(i + 5 + t * 11) - 0.8) * 26, 2, 2); }
+                ctx.strokeStyle = '#d8b090'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx - 108, G - 150); ctx.lineTo(cx - 100, G - 172); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - 138, G - 150); ctx.lineTo(cx - 146, G - 172); ctx.stroke();
+            }
+            // soldaten: förvirring → oro → svett → vit näsduk → panik
+            const SX = 690 + (t < 4.2 ? 0 : Math.sin(t * 34) * Math.min(1, (t - 4.2) / 4) * 4);
+            if (t < boomT) {
+                figur(ctx, SX, G + 2, 0.95, Object.assign(skin(e), { armUp: t > 7.9, look: -3 }));
+                if (t > 6.3) { ctx.fillStyle = '#9bd3ff'; for (let i = 0; i < 3; i++) { const yy = (t * 90 + i * 40) % 90; ctx.beginPath(); ctx.ellipse(SX + 30 + i * 8, G - 230 + yy, 3, 5, 0, 0, TAU); ctx.fill(); } }
+                if (t > 7.9) { ctx.fillStyle = '#fff'; ctx.fillRect(SX - 66, G - 245, 22, 16); ctx.strokeStyle = '#ddd'; ctx.strokeRect(SX - 66, G - 245, 22, 16); }
+            } else if (k < 3.0) {
+                // bara stövlarna står kvar, rykande — hatten svävar ned
+                ctx.fillStyle = '#120d0a'; ctx.fillRect(SX - 27, G - 12, 24, 12); ctx.fillRect(SX + 3, G - 12, 24, 12);
+                ctx.fillStyle = 'rgba(80,80,80,0.6)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(SX - 15 + (i % 2) * 30 + Math.sin(t * 3 + i) * 6, G - 20 - ((t * 40 + i * 30) % 80), 6 + i, 0, TAU); ctx.fill(); }
+                const hy = -160 + clamp(k - 0.6, 0, 2.2) * 62; ctx.save(); ctx.translate(SX + 6, G + hy); ctx.rotate(Math.sin(k * 3) * 0.4); ctx.fillStyle = '#2f5a30'; ctx.beginPath(); ctx.ellipse(0, 0, 26, 12, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#1b1310'; ctx.fillRect(-28, -1, 56, 6); ctx.restore();
+                // en soldatformad kontur i plankstaketet
+                ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.beginPath(); ctx.arc(SX + 80, G - 205, 26, 0, TAU); ctx.fill(); ctx.fillRect(SX + 46, G - 180, 68, 92); ctx.fillRect(SX + 56, G - 90, 18, 90); ctx.fillRect(SX + 86, G - 90, 18, 90);
+            }
+            // skottet i slow motion: eldtunga, kulan syns, tryckvåg
+            if (k > 0 && k < 2.6) {
+                const kk = k / 2.6;
+                if (k < 0.5) { ctx.fillStyle = 'rgba(255,' + (160 + 90 * (1 - k * 2) | 0) + ',60,' + (1 - k * 2) + ')'; const L = 260 * Math.min(1, k * 4); ctx.beginPath(); ctx.moveTo(cx + 150 - rec, G - 51); ctx.lineTo(cx + 150 + L - rec, G - 96); ctx.lineTo(cx + 150 + L * 1.3 - rec, G - 51); ctx.lineTo(cx + 150 + L - rec, G - 6); ctx.closePath(); ctx.fill(); }
+                const bp = clamp(k / 0.9, 0, 1); if (bp > 0 && bp < 1) { ctx.fillStyle = '#1a1a1e'; ctx.beginPath(); ctx.arc(cx + 154 + bp * (668 - cx - 154), G - 51 - Math.sin(bp * Math.PI) * 6, 22, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(cx + 154 + bp * (668 - cx - 154) - i * 34, G - 51 + (i % 2) * 6); ctx.lineTo(cx + 154 + bp * (668 - cx - 154) - i * 34 - 22, G - 51 + (i % 2) * 6); ctx.stroke(); } }
+                if (k > 0.85) { const b2 = k - 0.85; stank(ctx, 690, G - 130, b2, 70, 520, '#b01515'); ctx.fillStyle = 'rgba(255,255,255,' + clamp(0.9 - b2 * 3, 0, 0.9) + ')'; ctx.fillRect(0, 0, w, h); }
+                moln(ctx, cx + 200, G - 50, 220, clamp(k / 2.2, 0, 1), 0.72 * (1 - clamp((k - 1.8) / 1.2, 0, 1)), '170,160,150'); moln(ctx, 700, G - 100, 150, clamp((k - 0.8) / 1.6, 0, 1), 0.6 * (1 - clamp((k - 2.0) / 1.0, 0, 1)), '60,45,40');
+            }
+            // eftermälet: besättningen applåderar, en för bok
+            if (k > 2.6 && k < 4.4) {
+                const ap = Math.abs(Math.sin(t * 10)) * 8;
+                ctx.fillStyle = 'rgba(30,25,20,0.55)'; ctx.fillRect(0, G - 52, w, 52);
+                ctx.fillStyle = '#e8d9a0'; ctx.fillRect(cx - 60 - ap, G - 130, 30, 40);
+                text(ctx, '*clap clap clap*', cx - 40, G - 190, 20, '#ffe9b0', clamp((4.4 - k) * 2, 0, 1));
+                ctx.fillStyle = '#f2e6c0'; ctx.fillRect(cx + 40, G - 120, 44, 56); ctx.strokeStyle = '#555'; ctx.strokeRect(cx + 40, G - 120, 44, 56); ctx.fillStyle = '#333'; ctx.font = '10px "Courier New"'; ctx.textAlign = 'left'; ctx.fillText('Gastos:', cx + 44, G - 106); ctx.fillText('1 kula', cx + 44, G - 92); ctx.fillText('1 kula', cx + 44, G - 80); ctx.fillText('1 kruka', cx + 44, G - 68);
+            }
+            // texter och kommandon
+            if (t > 0.2 && t < 1.2) text(ctx, '¡LISTOS, MUCHACHOS!', w / 2, 70, 34, '#ffe082', clamp((1.2 - t) * 2, 0, 1));
+            if (t > 3.4 && t < 6.2) text(ctx, 'Tre meter. Enligt reglementet.', w / 2, 70, 24, '#ffe9b0', clamp((6.2 - t) * 1.5, 0, 1));
+            if (t > 8.2 && t < boomT) text(ctx, '...', w * 0.82, G - 300, 36, '#fff', 1);
+            if (k > 0 && k < 1.6) text(ctx, '¡¡CAÑONAZO!!', w / 2, h * 0.3, 54 + k * 14, '#ff5252', clamp(1.6 - k, 0, 1));
+            if (k > 4.0) text(ctx, 'Eso no fue un truco sucio. Fue artillería.', w / 2, h - 46, 22, '#ffe9b0', clamp((13.2 - t) * 2, 0, 1));
+        }, ev: [[0.25, (s) => sag(s, 'fin_rojas_1', '¡Listos, muchachos!', 'es-ES', 0.8, 1.05)], [1.0, () => klick()], [2.6, () => klick()],
+            [3.5, (s) => sag(s, 'fin_rojas_3', 'Tres metros. Ni uno más, ni uno menos.', 'es-ES', 0.8, 1.0)],
+            [5.0, (s) => sag(s, 'fin_soldat', '¿Y eso qué es...?', 'es-ES', 1.7, 0.95)],
+            [6.0, () => klick()], [6.9, () => klick()], [7.8, () => klick()],
+            [6.2, (s) => sag(s, 'fin_soldat_2', '¿No es... un poquito... demasiado?', 'es-ES', 1.7, 0.95)],
+            [7.4, (s) => sag(s, 'fin_rojas_4', 'Nunca es demasiado.', 'es-ES', 0.8, 0.95)],
+            [8.4, () => svisch()],
+            [9.0, (s, e) => { boom(); e.hp = 0; const inj = e.injuries || (e.injuries = s.freshInjuries()); inj.headSevered = true; inj.armSevered = true; inj.bloodCoat = 0.9; s.spawnGore(e.x, e.y - 160, 150, true, 1); s.camShake = 52; s.hitStop = 0.2; s.slowMoTimer = 1.6; s.slowMoFactor = 0.25; s.playBoneCrunch && s.playBoneCrunch(true); s.addLog('💥 [ARTILLERI]: Specialstyrkan mätte tre meter, laddade en kula, en kula till och en kruka, och sköt. Kvar står ett par stövlar. De ryker blygsamt.', '#ff8a65'); }],
+            [11.2, (s) => sag(s, 'fin_rojas_2', 'Eso no fue un truco sucio. Fue artillería.', 'es-ES', 0.8, 1.0)]], banner: '💥 ¡FUEGO A QUEMARROPA!', sub: 'Tre meter. Det är ett reglemente, inte ett förslag.' },
 
         takeda: { dur: 5.2, rita(ctx, w, h, t, e) {
             bakgrund(ctx, w, h, '#0e1224', '#1b1a24', '#15121a');
@@ -223,7 +285,7 @@ window.EliteMelee = window.EliteMelee || {};
         const r = origStart.apply(this, arguments);
         const e = this.enemy, k = this.hero && this.hero.key, S = SCEN[k];
         if (arkad() && S && e && (e.type === 'assassin' || e.type === 'skeleton') && this.finisher) {
-            this.finisher.kind = k; this.finisher.ev = S.ev.slice(); this.finisher.dur = S.dur;
+            this.finisher.kind = k; this.finisher.ev = S.ev.slice().sort(function (a, b) { return a[0] - b[0]; }); this.finisher.dur = S.dur;
             this.targetZoom = 1.0; this.camFocusX = 440; this.camFocusY = 260;
             this.cinemaBanner = S.banner; this.cinemaSubBanner = S.sub;
         }
@@ -247,7 +309,12 @@ window.EliteMelee = window.EliteMelee || {};
             try { S.rita(ctx, w, h, f.t, this.enemy); } catch (err) { /* rita aldrig sönder spelet */ }
             ctx.restore();
         }
-        return origOverlay.apply(this, arguments);
+        const r0 = origOverlay.apply(this, arguments);
+        if (arkad() && this.phase === 'hero_finisher' && f && f.kind && this.ctx && this.canvas) {
+            const c2 = this.ctx, w2 = this.canvas.width, h2 = this.canvas.height, bar = 34 * Math.min(clamp(f.t / 0.6, 0, 1), clamp((f.dur - f.t) / 0.6, 0, 1));
+            c2.fillStyle = '#000'; c2.fillRect(0, 0, w2, bar); c2.fillRect(0, h2 - bar, w2, bar);
+        }
+        return r0;
     };
 
     // ───────────── publiken runt capoeiristen ─────────────

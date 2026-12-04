@@ -4,11 +4,11 @@ En rad per fil. Filnamnet blir `<id>.mp3`. Texten ska läsas som den står.
 
 | Id | Karaktär | Språk | Text | Regi |
 |---|---|---|---|---|
-| villalba_ep1 | villalba | es | Che... o sea... solo por una cuestión práctica, por la misión y eso... si uno llegara a pasar por estos lados otra vez. Digamos... la semana que viene. O mañana. O esta noche, si me da por cruzar el río a nado... ¿vos seguís por acá, no? | Villalba: kontrollerad, mörk och sammetslen; rösten spricker när hon blir nervös. |
+| villalba_ep1 | villalba | es | Che... o sea... solo por una cuestión práctica, por la misión y eso... si uno llegara a pasar por estos lados otra vez. Digamos... la semana que viene. O mañana. O esta noche, si me da por cruzar el río a nado... ¿vos seguís por acá, no? | Villalba: kontrollerad, mörk altröst, sammetslen; rösten spricker när hon blir nervös. |
 | pombero_ep1 | pombero | gn | Eju, eju. Ha katu egueru nde káña, che ndame'ẽi ni peteĩ gota. | Pombero: slö, torr, likgiltig, lite hes. Aldrig stressad. Alltid redo för en klunk. |
-| villalba_ep2 | villalba | es | Es que... como obviamente necesitás a alguien que te ordene tus cosas... no es imposible que pierda a la tropa y aparezca justo acá en unos días. O en unas horas. Por pura casualidad, claro. Si estás libre. | Villalba: kontrollerad, mörk och sammetslen; rösten spricker när hon blir nervös. |
+| villalba_ep2 | villalba | es | Es que... como obviamente necesitás a alguien que te ordene tus cosas... no es imposible que pierda a la tropa y aparezca justo acá en unos días. O en unas horas. Por pura casualidad, claro. Si estás libre. | Villalba: kontrollerad, mörk altröst, sammetslen; rösten spricker när hon blir nervös. |
 | pombero_ep2 | pombero | gn | Ejapo ne rembipota. Che aime peteĩ yvyra guýpe. Ani nderesarái pe káña, térã ereke okápe. | Pombero: slö, torr, likgiltig, lite hes. Aldrig stressad. Alltid redo för en klunk. |
-| villalba_ep3 | villalba | es | ...Nado, si hace falta. Juro que nado. | Villalba: kontrollerad, mörk och sammetslen; rösten spricker när hon blir nervös. |
+| villalba_ep3 | villalba | es | ...Nado, si hace falta. Juro que nado. | Villalba: kontrollerad, mörk altröst, sammetslen; rösten spricker när hon blir nervös. |
 | takeda_ep | takeda | ja | やれやれ。 | Takeda: formell, väl avvägd; suckar när det går åt skogen. |
 | expert_epilog_gemini | gemini | sv | Frys bilden. Det vi bevittnar är ingen kärlekshistoria. Det är en färdplan. Hon har just planerat tre oavsiktliga återkomster, en simtur över en flod och ett strategiskt bortglömt förband. Vi ska inte kalla det förföljelse. Vi ska kalla det logistik. Och vi ska föra till protokollet att han inte har en aning. | Prof. Gemini: torr, akademisk, nästan sorgsen över logiken. |
 | ep_bloom_1 | bloom | es | Pombero, esas patadas... ¿cómo hacés para sacar tanta energía de un solo golpe? Mostrame, aunque sea una vez. | Bloom: eliteutbildad, kaxig men ödmjuk i förhandlingen. |

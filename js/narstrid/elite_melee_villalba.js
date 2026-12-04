@@ -2,7 +2,7 @@
 // Laddas efter elite_melee_cinema_v7.js. Ger Cabo Juana Villalba en egen avslutning på
 // Pombero-scenen (där han river upp liket i jakt på sin Caña):
 //   1. Hon drabbas av en omedelbar, oemotståndlig, djurisk åtrå och bekänner den – vackert,
-//      aldrig vulgärt, med mörk barytonstämma. Han rotar vidare i liket.
+//      aldrig vulgärt, med mörk altröst. Han rotar vidare i liket.
 //   2. När han lyssnat en stund: "Kan du inte hjälpa mig att leta efter spriten i stället för att prata?"
 //   3. Prof. Gemini fryser bilden, djupt tacksam för att hon blev nobbad.
 //   4. Proppen går. Poesin är slut. Hon flyger på honom – striden börjar med HENNES anfall.
