@@ -685,8 +685,30 @@ window.EliteMelee = window.EliteMelee || {};
                     });
                 }
 
-                camTargetX = 0.45; camTargetY = 0.18; camTargetZ = 4.55;
-                lookX = 0.52; lookY = 0.12; lookZ = 0.35;
+                // Regisserad kamera: öppna vitt, gå in mot det som händer och följ handlingen så att man ser vad conquistadoren gör
+                const tt = u.timer || 0, sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+                const mix = (a, b, k) => a + (b - a) * sm(k);
+                const sway = Math.sin(now * 0.0007) * 0.12;
+                camTargetX = 0.45; camTargetY = 0.18; camTargetZ = 4.55; lookX = 0.52; lookY = 0.12; lookZ = 0.35;
+                if (u.variant === 0) {            // ryggraden: vitt → halsen → följ ryggraden uppåt
+                    const k1 = tt / 2.0, k2 = (tt - 9.5) / 6;
+                    camTargetX = mix(0.45, 0.85, k1) + sway; camTargetY = mix(0.18, 0.72, k1); camTargetZ = mix(4.55, 2.55, k1);
+                    lookX = mix(0.52, 0.42, k1); lookY = mix(0.12, 0.66, k1) + (u.trophyType === 'head_spine' ? mix(0, 0.45, k2) * (u.spineProg || 0) : 0); lookZ = 0.4;
+                    if (tt > 9.5) { camTargetZ = mix(2.55, 3.3, k2); camTargetY = mix(0.72, 1.0, k2); }
+                } else if (u.variant === 1) {     // hjärtat: bröstkorgen i närbild, backa när hjärtat lyfts
+                    const k1 = tt / 2.2, k2 = (tt - 13) / 3;
+                    camTargetX = mix(0.45, 0.9, k1) + sway; camTargetY = mix(0.18, 0.42, k1); camTargetZ = mix(4.55, 2.7, k1);
+                    lookX = mix(0.52, 0.42, k1); lookY = mix(0.12, 0.36, k1); lookZ = 0.5;
+                    if (tt > 13) { camTargetZ = mix(2.7, 3.4, k2); camTargetY = mix(0.42, 0.55, k2); lookY = mix(0.36, 0.5, k2); }
+                } else if (u.variant === 2) {     // klyvningen: börja vid skallen, panorera sakta ned längs kroppen
+                    const k = (tt - 1.5) / 8;
+                    camTargetX = 0.4 + sway; camTargetY = mix(0.85, -0.05, k); camTargetZ = mix(3.2, 4.2, k);
+                    lookX = 0.38; lookY = mix(0.8, -0.05, k); lookZ = 0.4;
+                } else if (u.variant === 3) {     // tarmarna: buken i närbild, panorera höger med repet
+                    const k1 = tt / 2.5, k2 = (tt - 5.5) / 7;
+                    camTargetX = mix(0.5, 0.75, k1) + mix(0, 0.45, k2) + sway; camTargetY = mix(0.18, 0.12, k1); camTargetZ = mix(4.55, 2.9, k1) + mix(0, 0.5, k2);
+                    lookX = mix(0.52, 0.45, k1) + mix(0, 0.4, k2); lookY = mix(0.12, 0.0, k1); lookZ = 0.5;
+                }
             }
             // =========================================================================
             // SCEN D: LÅNGSAM DETALJERAD 3D-AMPUTATION (Knapp 5)
